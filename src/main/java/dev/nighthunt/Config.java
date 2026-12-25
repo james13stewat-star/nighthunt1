@@ -66,6 +66,15 @@ public final class Config {
 	public boolean hudRadar = true;
 	public int radarRadius = 7;
 
+	// ---- utility modules ----
+	public boolean autoTotem = false;
+	public boolean fastXp = false;
+	public int fastXpDelay = 4;
+	public boolean killAura = false;
+	public double killAuraRange = 3.2;
+	public boolean staffAlerts = true;
+	public List<String> staffWatch = new ArrayList<>();
+
 	// ---- misc ----
 	public boolean sounds = true;
 	public List<String> friends = new ArrayList<>();
@@ -109,6 +118,11 @@ public final class Config {
 		if (friends == null) {
 			friends = new ArrayList<>();
 		}
+		if (staffWatch == null) {
+			staffWatch = new ArrayList<>();
+		}
+		fastXpDelay = Math.max(2, Math.min(20, fastXpDelay));
+		killAuraRange = Math.max(2.5, Math.min(4.5, killAuraRange));
 		susThreshold = Math.max(10, Math.min(300, susThreshold));
 		susMaxBoxes = Math.max(1, Math.min(300, susMaxBoxes));
 		storageRange = Math.max(8, Math.min(512, storageRange));
@@ -128,6 +142,15 @@ public final class Config {
 	public boolean isFriend(String name) {
 		for (String f : friends) {
 			if (f.equalsIgnoreCase(name)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean isWatched(String name) {
+		for (String watched : staffWatch) {
+			if (watched.equalsIgnoreCase(name)) {
 				return true;
 			}
 		}

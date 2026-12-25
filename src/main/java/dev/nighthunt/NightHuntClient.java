@@ -50,6 +50,7 @@ public final class NightHuntClient implements ClientModInitializer {
 			}
 			SusChunks.tick(client);
 			Tracker.tick(client);
+			UtilityModules.tick(client);
 		});
 
 		ClientChunkEvents.CHUNK_LOAD.register(SusChunks::onLoad);
@@ -63,6 +64,11 @@ public final class NightHuntClient implements ClientModInitializer {
 		ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
 			if (screen instanceof TitleScreen) {
 				ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, tickProgress) -> MenuOverlay.draw(graphics));
+			} else {
+				String name = screen.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
+				if (name.contains("loading") || name.contains("progress")) {
+					ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, tickProgress) -> MenuOverlay.drawLoading(graphics));
+				}
 			}
 		});
 

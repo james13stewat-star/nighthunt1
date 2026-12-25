@@ -8,10 +8,10 @@ package dev.nighthunt;
 final class Theme {
 	private Theme() {}
 
-	static final String[] NAMES = {"Crimson", "Ember", "Ghost", "Ocean", "Toxic", "Violet", "Gold", "Custom"};
-	private static final int[] ACCENTS = {0xE01E37, 0xFF7A1A, 0xF2F2F2, 0x2E9BFF, 0x39FF6A, 0xA24BFF, 0xFFC83D, 0};
+	static final String[] NAMES = {"Crimson", "Ember", "Ghost", "Ocean", "Toxic", "Violet", "Gold", "Aurora", "Custom"};
+	private static final int[] ACCENTS = {0xE01E37, 0xFF7A1A, 0xF2F2F2, 0x2E9BFF, 0x39FF6A, 0xA24BFF, 0xFFC83D, 0x55D9C4, 0};
 	/** Minecraft chat colour code letter for each theme (used for the [NightHunt] prefix). */
-	private static final String[] CHAT = {"c", "6", "f", "9", "a", "5", "e", "c"};
+	private static final String[] CHAT = {"c", "6", "f", "9", "a", "5", "e", "b", "c"};
 
 	static final int BG = 0x0A0A0C;
 	static final int PANEL = 0x111115;
