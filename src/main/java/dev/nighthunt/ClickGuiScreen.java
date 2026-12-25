@@ -23,7 +23,7 @@ import net.minecraft.network.chat.Component;
  * restyles the menu (and the HUD) instantly.
  */
 public final class ClickGuiScreen extends Screen {
-	private static final String[] TABS = {"Detect", "ESP", "HUD", "Theme", "Info"};
+	private static final String[] TABS = {"Overview", "Detect", "ESP", "HUD", "Modules", "Theme", "Info"};
 
 	private final List<List<Row>> pages = new ArrayList<>();
 	private final double[] scroll = new double[TABS.length];
@@ -142,6 +142,18 @@ public final class ClickGuiScreen extends Screen {
 	private void build() {
 		Config c = Config.get();
 
+		List<Row> overview = new ArrayList<>();
+		header(overview, "Command centre");
+		info(overview, () -> "Minecraft Java 26.2  /  Fabric client");
+		info(overview, () -> "Theme: " + Config.get().themeName + "   |   Accent: #" + String.format(Locale.ROOT, "%06X", Theme.accent()));
+		info(overview, () -> "Loaded chunks queued: " + SusChunks.queued() + "   |   Findings: " + SusChunks.foundCount());
+		info(overview, () -> "Players nearby: " + Tracker.nearby().size() + "   |   Watchlist entries: " + Config.get().staffWatch.size());
+		header(overview, "Quick actions");
+		button(overview, "Rescan loaded chunks", () -> { SusChunks.rescanAll(); Log.say("Rescanning loaded chunks..."); });
+		button(overview, "Clear detected chunks", () -> { SusChunks.clearFound(); Log.say("Cleared the found list."); });
+		info(overview, () -> "Right Shift opens / closes this menu. Settings save when you close it.");
+		pages.add(overview);
+
 		List<Row> detect = new ArrayList<>();
 		header(detect, "Sus chunk detector");
 		toggle(detect, "Enabled", () -> c.susChunks, v -> {
@@ -207,6 +219,21 @@ public final class ClickGuiScreen extends Screen {
 		toggle(hud, "Sounds", () -> c.sounds, v -> c.sounds = v);
 		pages.add(hud);
 
+		List<Row> modules = new ArrayList<>();
+		header(modules, "Inventory utilities");
+		toggle(modules, "Auto Totem", () -> c.autoTotem, v -> c.autoTotem = v);
+		toggle(modules, "Fast XP throwing", () -> c.fastXp, v -> c.fastXp = v);
+		slider(modules, "XP throw interval", 2, 20, true, " ticks", () -> c.fastXpDelay, v -> c.fastXpDelay = (int) v);
+		header(modules, "Combat");
+		toggle(modules, "KillAura (players only)", () -> c.killAura, v -> c.killAura = v);
+		slider(modules, "Attack range", 2.5, 4.5, false, " blocks", () -> c.killAuraRange, v -> c.killAuraRange = v);
+		header(modules, "Player watchlist");
+		toggle(modules, "Watchlist alerts", () -> c.staffAlerts, v -> c.staffAlerts = v);
+		info(modules, () -> "Add names manually: /nh staff add <name>");
+		info(modules, () -> "This cannot verify server staff permissions.");
+		info(modules, () -> "Freecam is not included in this build yet.");
+		pages.add(modules);
+
 		List<Row> theme = new ArrayList<>();
 		header(theme, "Presets");
 		theme.add(new Row(SWATCHES, ""));
@@ -259,13 +286,38 @@ public final class ClickGuiScreen extends Screen {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
-		g.fill(0, 0, this.width, this.height, 0xC0000000);
-		// a soft glow of the accent colour rising from the bottom edge
-		int accent = Theme.accent();
-		int steps = 28;
-		for (int i = 0; i < steps; i++) {
-			float f = 1f - i / (float) steps;
-			g.fill(0, this.height - (i + 1) * 2, this.width, this.height - i * 2, Theme.argb(accent, 0.2f * f * f));
+		int w = this.width;
+		int h = this.height;
+		long now = System.currentTimeMillis();
+		for (int y = 0; y < h; y += 4) {
+			float t = y / (float) Math.max(1, h);
+			int sky = Theme.mix(0x07101F, 0x30213A, t);
+			g.fill(0, y, w, Math.min(h, y + 4), Theme.argb(sky, 1f));
+		}
+		for (int i = 0; i < 110; i++) {
+			int sx = Math.floorMod(i * 97 + 31, Math.max(1, w));
+			int sy = Math.floorMod(i * 53 + 11, Math.max(1, h / 2));
+			float twinkle = 0.35f + 0.55f * (float) (0.5 + 0.5 * Math.sin(now / 620.0 + i * 1.7));
+			g.fill(sx, sy, sx + 2, sy + 2, Theme.argb(0xB9D7FF, twinkle));
+		}
+		for (int x = 0; x < w; x += 5) {
+			int y1 = (int) (h * (0.23 + 0.035 * Math.sin(x * 0.012 + now / 2400.0)));
+			int y2 = (int) (h * (0.30 + 0.025 * Math.sin(x * 0.009 + now / 3100.0 + 1.2)));
+			g.fill(x, y1, x + 5, y1 + 2, Theme.argb(0x37CBB6, 0.25f));
+			g.fill(x, y2, x + 5, y2 + 2, Theme.argb(Theme.accent(), 0.16f));
+		}
+		int moonX = (int) (w * 0.78);
+		int moonY = (int) (h * 0.19);
+		g.fill(moonX - 7, moonY - 7, moonX + 7, moonY + 7, Theme.argb(0xF4E6D7, 0.92f));
+		for (int x = 0; x < w; x += 4) {
+			int far = (int) (h * (0.58 + 0.035 * Math.sin(x * 0.011) + 0.020 * Math.sin(x * 0.027 + 1.8)));
+			int near = (int) (h * (0.69 + 0.045 * Math.sin(x * 0.008 + 2.1) + 0.025 * Math.sin(x * 0.021)));
+			g.fill(x, far, x + 5, h, Theme.argb(0x111C32, 0.93f));
+			g.fill(x, near, x + 5, h, Theme.argb(0x080E1B, 0.98f));
+		}
+		for (int i = 0; i < 24; i++) {
+			float a = 1f - i / 24f;
+			g.fill(0, h - (i + 1) * 2, w, h - i * 2, Theme.argb(Theme.accent(), 0.20f * a * a));
 		}
 	}
 
@@ -280,14 +332,14 @@ public final class ClickGuiScreen extends Screen {
 		int accent = Theme.accent();
 		float opacity = (float) cfg.menuOpacity;
 
-		ww = Math.min(500, this.width - 16);
-		wh = Math.min(300, this.height - 16);
+		ww = Math.min(650, this.width - 20);
+		wh = Math.min(410, this.height - 20);
 		wx = (this.width - ww) / 2;
 		wy = (this.height - wh) / 2;
-		cx = wx + 108;
-		cy = wy + 34;
-		cw = ww - 116;
-		ch = wh - 34 - 8;
+		cx = wx + 126;
+		cy = wy + 46;
+		cw = ww - 138;
+		ch = wh - 56;
 
 		// window
 		g.fill(wx + 3, wy + 3, wx + ww + 3, wy + wh + 3, 0x66000000);
@@ -295,26 +347,22 @@ public final class ClickGuiScreen extends Screen {
 		g.outline(wx, wy, ww, wh, Theme.argb(accent, 0.55f));
 
 		// title bar
-		g.fill(wx, wy, wx + ww, wy + 26, Theme.argb(Theme.BG, Math.min(1f, opacity + 0.05f)));
-		g.fill(wx, wy + 26, wx + ww, wy + 28, Theme.argb(accent, 1f));
-		g.text(font, "NIGHTHUNT", wx + 10, wy + 9, Theme.argb(accent, 1f), true);
-		g.text(font, "base hunting client", wx + 10 + font.width("NIGHTHUNT") + 8, wy + 9, Theme.argb(Theme.DIM, 1f), false);
-		String hint = "RSHIFT to close";
-		g.text(font, hint, wx + ww - font.width(hint) - 10, wy + 9, Theme.argb(Theme.DIM, 1f), false);
+		g.fill(wx, wy, wx + ww, wy + 36, Theme.argb(Theme.BG, Math.min(1f, opacity + 0.05f)));
+		g.fill(wx, wy + 35, wx + ww, wy + 37, Theme.argb(accent, 1f));
+		g.text(font, "NIGHTHUNT", wx + 13, wy + 8, Theme.argb(accent, 1f), true);
+		g.text(font, "CLIENT  /  26.2", wx + 13 + font.width("NIGHTHUNT") + 10, wy + 9, Theme.argb(Theme.DIM, 1f), false);
+		String hint = "RSHIFT  -  CLOSE";
+		g.text(font, hint, wx + ww - font.width(hint) - 13, wy + 10, Theme.argb(Theme.DIM, 1f), false);
 
-		// sidebar
-		g.fill(wx, wy + 28, wx + 100, wy + wh, Theme.argb(Theme.BG, Math.min(1f, opacity)));
+		g.fill(wx, wy + 37, wx + 116, wy + wh, Theme.argb(Theme.BG, Math.min(1f, opacity)));
+		g.text(font, "NAVIGATION", wx + 12, wy + 43, Theme.argb(Theme.DIM, 1f), true);
 		for (int i = 0; i < TABS.length; i++) {
-			int ty = wy + 34 + i * 24;
+			int ty = wy + 57 + i * 25;
 			boolean sel = i == tab;
-			boolean hover = mx >= wx + 6 && mx < wx + 94 && my >= ty && my < ty + 22;
-			if (sel || hover) {
-				g.fill(wx + 6, ty, wx + 94, ty + 22, Theme.argb(Theme.PANEL2, sel ? 1f : 0.6f));
-			}
-			if (sel) {
-				g.fill(wx + 6, ty, wx + 8, ty + 22, Theme.argb(accent, 1f));
-			}
-			g.text(font, TABS[i], wx + 16, ty + 7, sel ? Theme.argb(accent, 1f) : Theme.argb(Theme.TEXT, 1f), false);
+			boolean hover = mx >= wx + 7 && mx < wx + 109 && my >= ty && my < ty + 22;
+			if (sel || hover) g.fill(wx + 7, ty, wx + 109, ty + 22, Theme.argb(Theme.PANEL2, sel ? 1f : 0.6f));
+			if (sel) g.fill(wx + 7, ty, wx + 9, ty + 22, Theme.argb(accent, 1f));
+			g.text(font, TABS[i], wx + 17, ty + 7, sel ? Theme.argb(accent, 1f) : Theme.argb(Theme.TEXT, 1f), sel);
 		}
 
 		// content
@@ -438,8 +486,8 @@ public final class ClickGuiScreen extends Screen {
 
 		// tabs
 		for (int i = 0; i < TABS.length; i++) {
-			int ty = wy + 34 + i * 24;
-			if (mx >= wx + 6 && mx < wx + 94 && my >= ty && my < ty + 22) {
+			int ty = wy + 57 + i * 25;
+			if (mx >= wx + 7 && mx < wx + 109 && my >= ty && my < ty + 22) {
 				tab = i;
 				dragging = null;
 				return true;

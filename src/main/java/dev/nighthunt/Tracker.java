@@ -97,6 +97,13 @@ final class Tracker {
 		}
 		int dim = SusChunks.currentDim();
 		String where = (int) n.x + ", " + (int) n.y + ", " + (int) n.z;
+		if (c.staffAlerts && c.isWatched(n.name)) {
+			Log.say("\u00A7eWATCHLIST ALERT\u00A7f " + n.name + " appeared nearby at " + where);
+			Sfx.play("block.note_block.pling", 0.9f, 0);
+			Sfx.play("block.note_block.pling", 1.15f, 110);
+			Log.append("watchlist.txt", Log.dimName(dim) + "  " + n.name + "  x=" + (int) n.x
+				+ " y=" + (int) n.y + " z=" + (int) n.z);
+		}
 		if (c.playerChat) {
 			Log.say("\u00A7" + Theme.chatCode() + n.name + "\u00A7f is nearby at " + where + "  \u00A77(" + (int) n.dist + " blocks)");
 		}

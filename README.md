@@ -1,59 +1,37 @@
-# NightHunt  (Fabric, Minecraft 26.2)
+# NightHunt 1.1.0 (Fabric, Minecraft Java 26.2)
 
-A client-side base hunting toolkit for **anarchy servers**. It only reads what the server already sends
-your client (loaded chunks, nearby entities) and draws on your screen. Nothing is sent to the server.
+NightHunt is a client-side exploration and utility client. It scans information already sent to your client and draws its own HUD/ESP. Use multiplayer features only on servers where they are permitted.
 
-## What it does
+## Interface
+- Right Shift opens the redesigned ClickGUI.
+- Animated twilight panorama with stars, aurora ribbons and layered mountain silhouettes.
+- Wider navigation, Overview page, Modules page, refreshed controls and Aurora theme preset.
+- Title-screen branding and an animated loading panel on supported loading/progress screens.
+- Settings persist in `.minecraft/config/nighthunt.json`.
 
-**Sus chunk detector** - every chunk your client loads is scored, and chunks that look like someone built or
-stored things there are flagged (chat alert + sound + saved to `.minecraft/nighthunt/suschunks.txt`).
-* Blocks that basically never generate naturally score high: concrete, hoppers, pistons, observers, signs,
-  stripped logs, stained glass, shulker boxes, beacons, redstone parts, ...
-* Chests, barrels, furnaces, hoppers, signs, shulkers and beacons add points. Armor stands, item frames, boats
-  and end crystals add a little.
-* Things a village / mineshaft / dungeon / stronghold could have (planks, cobblestone, torches, a few chests and
-  beds) are capped and given a small free allowance, so natural structures rarely trigger.
-* Dimension-aware: in the Nether and End, any block that does not belong there (cobblestone, planks, dirt ...)
-  counts, while fortress / bastion / end city blocks are ignored.
-* Nether finds also show the overworld-equivalent coordinates.
+## Exploration tools
+- Sus-chunk scoring, configurable alerts and saved findings.
+- Nearby-player detector, friends, manual player watchlist alerts and logs.
+- Player, storage and sus-chunk ESP, tracers, radar, coordinates and HUD widgets.
 
-**Player detector** - alerts when a player enters render distance (name, coordinates, distance), logs it to
-`players.txt`, can tell you when they leave. Friends (`/nh friend add <name>`) are never alerted and show green.
+## Utility modules
+- **Auto Totem:** moves an available totem into the offhand when needed.
+- **Fast XP:** repeats use of experience bottles in the main hand at the configured tick interval.
+- **KillAura:** optional automatic attacks against nearby non-friend players. Disabled by default; this may violate multiplayer server rules.
+- **Player watchlist:** manual alerts for names you add. The client cannot verify server staff permissions.
+- Freecam is not yet implemented in this version.
 
-**ESP, through walls** (vanilla "gizmos" with always-on-top, so no custom shaders):
-* Sus chunk boxes sized to where the build actually is, with a score label and a tracer to the nearest one.
-* Player boxes (smoothed), names with distance, tracers.
-* Storage ESP: chests, trapped chests, ender chests, shulkers, barrels (colour coded), optionally furnaces /
-  hoppers / droppers.
+## Commands
+- `/nh gui`, `/nh list`, `/nh clear`, `/nh rescan`
+- `/nh threshold <10-300>`, `/nh theme <name>`
+- `/nh friend add|remove|list <name>`
+- `/nh staff add|remove|list <name>` (manual watchlist)
 
-**HUD** - watermark, coordinates (+ nether/overworld conversion), list of the nearest sus chunks, nearby players,
-and a **chunk radar** (north-up, loaded chunks, flagged chunks brighter with higher score, players as dots).
-
-**Menu + theme** - press **Right Shift**. Tabs: Detect, ESP, HUD, Theme, Info. Always black with an accent colour:
-Crimson (black + red, default), Ember (orange), Ghost (white), Ocean (blue), Toxic (green), Violet, Gold, or
-**Custom** (your own RGB sliders). The menu, HUD, radar, ESP boxes and chat prefix all follow the theme, and the
-title screen gets a matching dark overlay.
-
-## Install
-1. Fabric Loader 0.20.1+ and **Fabric API 0.161.2+26.2** for Minecraft 26.2.
-2. Put `nighthunt-1.0.0.jar` in your `mods` folder.
-
-## Build (needs JDK 25)
-`./gradlew build` (Windows: `gradlew.bat build`) -> jar in `build/libs/` (not the `-sources` one).
-Or upload this folder (including `.github`) to a new GitHub repo and download **nighthunt-jar** from the Actions run.
-
-## Commands (`/nh` or `/nighthunt`)
-`list` (found chunks, nearest first) - `clear` - `rescan` - `threshold <10-300>` - `theme <name>` -
-`friend add|remove|list` - `gui`
-
-## Tuning
-* **Too many hits?** Raise the threshold (menu > Detect, or `/nh threshold 50`). **Missing bases?** Lower it.
-* Turn "Ignore natural structures" off to be more sensitive (more false positives from villages etc.).
-* Settings are saved to `.minecraft/config/nighthunt.json` when you close the menu.
+## Build
+Requires JDK 25. Run `gradlew.bat build` on Windows or `./gradlew build` elsewhere. The JAR is written to `build/libs/`.
+GitHub Actions builds on pushes and uploads the JAR as the `nighthunt-jar` artifact.
 
 ## Notes
-* Only chunks your client has loaded can be scanned, so this finds things within render distance as you travel.
-* It is a heuristic, not magic: expect some false positives (big natural structures) and some misses (a base
-  built only from natural-looking blocks).
-* Use it on servers where this is allowed (anarchy servers). On most servers, ESP-type features are against the rules.
-* The menu restyles NightHunt's own screens and the title screen overlay. Vanilla buttons are not re-skinned.
+- Only client-loaded chunks and entities can be detected.
+- Detection is heuristic and can produce false positives or miss builds.
+- ESP and automated combat may be disallowed on multiplayer servers.

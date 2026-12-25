@@ -55,6 +55,18 @@ final class Commands {
 			.then(ClientCommands.literal("theme")
 				.then(ClientCommands.argument("name", StringArgumentType.word())
 					.executes(ctx -> theme(ctx.getSource(), StringArgumentType.getString(ctx, "name")))))
+			.then(ClientCommands.literal("staff")
+				.then(ClientCommands.literal("add")
+					.then(ClientCommands.argument("player", StringArgumentType.word())
+						.executes(ctx -> watch(ctx.getSource(), true, StringArgumentType.getString(ctx, "player")))))
+				.then(ClientCommands.literal("remove")
+					.then(ClientCommands.argument("player", StringArgumentType.word())
+						.executes(ctx -> watch(ctx.getSource(), false, StringArgumentType.getString(ctx, "player")))))
+				.then(ClientCommands.literal("list").executes(ctx -> {
+					List<String> watched = Config.get().staffWatch;
+					Log.say(watched.isEmpty() ? "Player watchlist is empty." : "Watchlist: " + String.join(", ", watched));
+					return 1;
+				})))
 			.then(ClientCommands.literal("friend")
 				.then(ClientCommands.literal("add")
 					.then(ClientCommands.argument("player", StringArgumentType.word())
@@ -77,6 +89,7 @@ final class Commands {
 			"/nh threshold <10-300>        how sensitive the detector is",
 			"/nh theme <name>              " + String.join(", ", Theme.NAMES),
 			"/nh friend add|remove|list    friends are never alerted",
+			"/nh staff add|remove|list     manual player watchlist alerts",
 			"/nh gui                       open the menu"
 		};
 		for (String l : lines) {
@@ -118,6 +131,19 @@ final class Commands {
 		}
 		s.sendError(Component.literal("Unknown theme. Options: " + String.join(", ", Theme.NAMES).toLowerCase(Locale.ROOT)));
 		return 0;
+	}
+
+	private static int watch(FabricClientCommandSource s, boolean add, String player) {
+		Config c = Config.get();
+		if (add) {
+			if (!c.isWatched(player)) c.staffWatch.add(player);
+			Log.say("Added " + player + " to the manual watchlist.");
+		} else {
+			c.staffWatch.removeIf(name -> name.equalsIgnoreCase(player));
+			Log.say("Removed " + player + " from the manual watchlist.");
+		}
+		Config.save();
+		return 1;
 	}
 
 	private static int friend(FabricClientCommandSource s, boolean add, String player) {
