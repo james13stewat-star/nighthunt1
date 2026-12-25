@@ -5,7 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -34,7 +34,7 @@ final class UtilityModules {
 			ItemStack stack = player.getInventory().getItem(slot);
 			if (stack.is(Items.TOTEM_OF_UNDYING)) {
 				int menuSlot = slot < 9 ? slot + 36 : slot;
-				mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, 40, ClickType.SWAP, player);
+				mc.gameMode.handleContainerInput(player.containerMenu.containerId, menuSlot, 40, ContainerInput.SWAP, player);
 				return;
 			}
 		}
